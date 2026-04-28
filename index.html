@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Undangan Khitanan — Dirga & Dayyan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#06100c;
+  --g1:#d4a017;--g2:#f0c84a;--g3:#8a6510;
+  --cream:#fdf6e3;--cream2:#f5ead0;
+  --dark:#0b1a12;--dark2:#122318;--dark3:#1a3326;
+  --white:#ffffff;
+  --text:#1a2e20;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+html{scroll-behavior:smooth;font-size:16px;}
+body{
+  background:var(--bg);
+  font-family:'Jost',sans-serif;
+  color:var(--cream);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:10px;height:10px;background:var(--g1);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .15s,height .15s,opacity .2s;mix-blend-mode:difference;}
+#cursor-ring{position:fixed;width:30px;height:30px;border:1px solid rgba(212,160,23,.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .12s var(--ease);}
+
+/* COVER */
+#cover{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity .8s var(--ease), visibility .8s;}
+#cover.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+#cover canvas{position:absolute;inset:0;width:100%;height:100%;}
+.cover-content{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;}
+.cover-bismillah{font-family:'Scheherazade New',serif;font-size:clamp(22px,5vw,32px);color:var(--g2);opacity:0;animation:cvFade .8s .3s forwards;}
+.cover-ornament{display:flex;align-items:center;gap:12px;opacity:0;animation:cvFade .8s .5s forwards;}
+.orn-line{height:1px;width:clamp(40px,8vw,80px);}
+.orn-line-l{background:linear-gradient(90deg,transparent,var(--g1));}
+.orn-line-r{background:linear-gradient(90deg,var(--g1),transparent);}
+.orn-gems{display:flex;gap:4px;}
+.orn-gem{width:5px;height:5px;background:var(--g1);transform:rotate(45deg);}
+.cover-title{font-family:'Playfair Display',serif;font-size:clamp(14px,3vw,18px);font-weight:400;letter-spacing:5px;color:rgba(255,255,255,.6);text-transform:uppercase;opacity:0;animation:cvFade .8s .6s forwards;}
+.cover-names{display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;animation:cvFade .8s .8s forwards;}
+.cover-name{font-family:'Playfair Display',serif;font-size:clamp(28px,7vw,52px);font-weight:900;line-height:1;background:linear-gradient(135deg,var(--g3),var(--g1),var(--g2),var(--g1),var(--g3));background-size:300% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 4s linear infinite 1.5s;}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.cover-amp{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(18px,4vw,28px);color:var(--g1);opacity:.7;}
+.cover-date-pill{background:rgba(212,160,23,.12);border:1px solid rgba(212,160,23,.3);border-radius:100px;padding:8px 24px;font-size:clamp(11px,2.5vw,13px);letter-spacing:2px;color:rgba(255,255,255,.75);opacity:0;animation:cvFade .8s 1s forwards;}
+.open-btn{margin-top:8px;padding:14px 40px;border:1px solid var(--g1);border-radius:100px;background:transparent;color:var(--g2);font-family:'Jost',sans-serif;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:none;position:relative;overflow:hidden;opacity:0;animation:cvFade .8s 1.2s forwards;transition:color .3s;}
+.open-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--g3),var(--g1));transform:translateY(100%);transition:transform .35s var(--ease);}
+.open-btn:hover::before{transform:translateY(0);}
+.open-btn:hover{color:var(--dark);}
+.open-btn span{position:relative;z-index:1;}
+@keyframes cvFade{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+
+/* MAIN */
+#main{opacity:0;transition:opacity .8s var(--ease);}
+#main.visible{opacity:1;}
+
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px;position:relative;overflow:hidden;}
+
+/* NAV DOTS */
+#nav-dots{position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:10px;}
+.ndot{width:6px;height:6px;border-radius:50%;background:rgba(212,160,23,.3);border:1px solid rgba(212,160,23,.4);cursor:none;transition:all .3s;}
+.ndot.active{background:var(--g1);transform:scale(1.4);}
+
+.sec-canvas{position:absolute;inset:0;pointer-events:none;}
+
+/* S1 */
+#s1{background:linear-gradient(180deg,var(--bg) 0%,var(--dark) 100%);}
+.s1-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:20px;max-width:600px;}
+.big-bismillah{font-family:'Scheherazade New',serif;font-size:clamp(32px,8vw,56px);color:var(--g2);line-height:1.4;opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s;}
+.big-bismillah.show{opacity:1;transform:none;}
+.s1-label{font-size:clamp(10px,2vw,12px);letter-spacing:5px;color:rgba(255,255,255,.4);text-transform:uppercase;opacity:0;transform:translateY(20px);transition:opacity .8s .15s,transform .8s .15s;}
+.s1-label.show{opacity:1;transform:none;}
+.s1-title{font-family:'Playfair Display',serif;font-size:clamp(28px,7vw,52px);font-weight:900;line-height:1.1;text-align:center;opacity:0;transform:translateY(24px);transition:opacity .8s .25s,transform .8s .25s;}
+.s1-title.show{opacity:1;transform:none;}
+.gold-text{background:linear-gradient(135deg,var(--g3),var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.s1-sub{font-size:clamp(13px,3vw,16px);color:rgba(255,255,255,.6);line-height:1.7;max-width:440px;text-align:center;opacity:0;transform:translateY(20px);transition:opacity .8s .35s,transform .8s .35s;}
+.s1-sub.show{opacity:1;transform:none;}
+
+.oro{display:flex;align-items:center;gap:10px;width:100%;justify-content:center;}
+.oro .oln{height:1px;width:clamp(30px,6vw,60px);}
+.oro .oln-l{background:linear-gradient(90deg,transparent,var(--g1));}
+.oro .oln-r{background:linear-gradient(90deg,var(--g1),transparent);}
+.oro .ogm{display:flex;gap:4px;}
+.oro .ogm span{width:5px;height:5px;background:var(--g1);transform:rotate(45deg);display:block;}
+
+/* S2 */
+#s2{background:linear-gradient(180deg,var(--dark) 0%,var(--dark2) 100%);}
+.s2-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:28px;max-width:520px;width:100%;}
+.s2-label{font-size:10px;letter-spacing:5px;color:rgba(212,160,23,.6);text-transform:uppercase;opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s;}
+.s2-label.show{opacity:1;transform:none;}
+.s2-announce{font-family:'Playfair Display',serif;font-size:clamp(13px,3vw,16px);color:rgba(255,255,255,.55);line-height:1.8;opacity:0;transform:translateY(20px);transition:opacity .7s .1s,transform .7s .1s;}
+.s2-announce.show{opacity:1;transform:none;}
+.child-cards{display:flex;flex-direction:column;gap:16px;width:100%;opacity:0;transform:translateY(30px);transition:opacity .8s .2s,transform .8s .2s;}
+.child-cards.show{opacity:1;transform:none;}
+.child-card{background:linear-gradient(135deg,rgba(212,160,23,.08),rgba(212,160,23,.03));border:1px solid rgba(212,160,23,.25);border-radius:16px;padding:24px 28px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s;}
+.child-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--g1),transparent);}
+.child-card:hover{border-color:rgba(212,160,23,.5);transform:translateY(-3px);}
+.cc-no{font-size:10px;letter-spacing:3px;color:rgba(212,160,23,.5);text-transform:uppercase;margin-bottom:8px;}
+.cc-name{font-family:'Playfair Display',serif;font-size:clamp(18px,4.5vw,26px);font-weight:700;color:var(--g2);line-height:1.2;margin-bottom:6px;}
+.cc-putra{font-size:12px;color:rgba(255,255,255,.45);letter-spacing:1px;}
+.cc-num{position:absolute;bottom:16px;right:20px;font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:rgba(212,160,23,.06);line-height:1;}
+.s2-parents{display:flex;flex-direction:column;gap:6px;text-align:center;opacity:0;transition:opacity .7s .4s;}
+.s2-parents.show{opacity:1;}
+.s2-parents-label{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:2px;margin-bottom:4px;}
+.s2-parents-name{font-family:'Playfair Display',serif;font-size:clamp(15px,3.5vw,20px);color:var(--cream2);font-weight:700;}
+.s2-parents-amp{color:var(--g1);font-style:italic;font-size:14px;}
+
+/* S3 COUNTDOWN */
+#s3{background:linear-gradient(180deg,var(--dark2) 0%,var(--dark3) 100%);}
+.s3-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:28px;max-width:560px;width:100%;}
+.s3-title{font-family:'Playfair Display',serif;font-size:clamp(26px,6vw,42px);font-weight:900;opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s;}
+.s3-title.show{opacity:1;transform:none;}
+.countdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;opacity:0;transform:scale(.95);transition:opacity .8s .2s,transform .8s .2s;}
+.countdown-grid.show{opacity:1;transform:none;}
+.cd-box{background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(212,160,23,.05));border:1px solid rgba(212,160,23,.2);border-radius:14px;padding:20px 8px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s var(--ease-spring);}
+.cd-box:hover{border-color:rgba(212,160,23,.4);transform:translateY(-4px) scale(1.03);}
+.cd-box::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--g1),transparent);opacity:0;transition:opacity .3s;}
+.cd-box:hover::after{opacity:1;}
+.cd-num{display:block;font-family:'Playfair Display',serif;font-size:clamp(28px,7vw,48px);font-weight:900;color:var(--g2);line-height:1;transition:transform .2s var(--ease-spring);}
+.cd-num.flip{transform:scale(1.15);}
+.cd-unit{display:block;font-size:9px;letter-spacing:2.5px;color:rgba(255,255,255,.35);text-transform:uppercase;margin-top:6px;}
+.s3-date-box{background:linear-gradient(135deg,rgba(212,160,23,.1),rgba(212,160,23,.04));border:1px solid rgba(212,160,23,.25);border-radius:16px;padding:24px 32px;width:100%;opacity:0;transform:translateY(20px);transition:opacity .8s .35s,transform .8s .35s;}
+.s3-date-box.show{opacity:1;transform:none;}
+.s3-date-day{font-size:10px;letter-spacing:4px;color:rgba(212,160,23,.7);text-transform:uppercase;margin-bottom:8px;}
+.s3-date-main{font-family:'Playfair Display',serif;font-size:clamp(22px,5vw,36px);font-weight:700;color:var(--cream);margin-bottom:4px;}
+.s3-date-time{font-size:13px;color:rgba(255,255,255,.5);letter-spacing:2px;}
+
+/* S4 LOKASI */
+#s4{background:linear-gradient(180deg,var(--dark3) 0%,var(--dark2) 100%);}
+.s4-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:24px;max-width:520px;width:100%;}
+.sec-title{font-family:'Playfair Display',serif;font-size:clamp(26px,6vw,42px);font-weight:900;opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s;}
+.sec-title.show{opacity:1;transform:none;}
+.map-box{width:100%;border-radius:16px;overflow:hidden;border:1px solid rgba(212,160,23,.25);position:relative;opacity:0;transform:translateY(20px);transition:opacity .8s .2s,transform .8s .2s;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.map-box.show{opacity:1;transform:none;}
+.map-box iframe{width:100%;height:260px;display:block;filter:grayscale(40%) sepia(20%);}
+.lokasi-info{width:100%;display:flex;flex-direction:column;gap:12px;opacity:0;transform:translateY(20px);transition:opacity .8s .35s,transform .8s .35s;}
+.lokasi-info.show{opacity:1;transform:none;}
+.lok-row{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(212,160,23,.12);border-radius:12px;padding:16px;text-align:left;}
+.lok-icon{width:36px;height:36px;border-radius:10px;flex-shrink:0;background:linear-gradient(135deg,var(--dark),var(--dark3));border:1px solid rgba(212,160,23,.2);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.lok-text-label{font-size:10px;letter-spacing:2px;color:rgba(212,160,23,.6);text-transform:uppercase;margin-bottom:4px;}
+.lok-text-val{font-size:14px;color:rgba(255,255,255,.8);line-height:1.5;}
+.gmaps-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:100px;background:linear-gradient(135deg,var(--g3),var(--g1));color:var(--dark);font-family:'Jost',sans-serif;font-size:13px;font-weight:700;letter-spacing:2px;text-decoration:none;cursor:none;opacity:0;transition:opacity .8s .5s,transform .8s .5s;transform:translateY(10px);}
+.gmaps-btn.show{opacity:1;transform:none;}
+.gmaps-btn:hover{opacity:.85;transform:scale(1.03);}
+
+/* S5 AGENDA */
+#s5{background:linear-gradient(180deg,var(--dark2) 0%,var(--dark) 100%);}
+.s5-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:24px;max-width:520px;width:100%;}
+.timeline{display:flex;flex-direction:column;gap:0;width:100%;opacity:0;transform:translateY(20px);transition:opacity .8s .2s,transform .8s .2s;}
+.timeline.show{opacity:1;transform:none;}
+.tl-item{display:flex;gap:0;position:relative;}
+.tl-left{width:80px;flex-shrink:0;text-align:right;padding:20px 16px 20px 0;display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.tl-time{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--g2);}
+.tl-period{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:1px;}
+.tl-center{display:flex;flex-direction:column;align-items:center;position:relative;}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--g1);flex-shrink:0;margin-top:22px;box-shadow:0 0 0 3px rgba(212,160,23,.2);position:relative;z-index:1;}
+.tl-line{width:1px;flex:1;background:linear-gradient(180deg,rgba(212,160,23,.4),rgba(212,160,23,.1));margin-top:2px;}
+.tl-item:last-child .tl-line{display:none;}
+.tl-right{flex:1;padding:16px 0 16px 16px;text-align:left;}
+.tl-event{font-family:'Playfair Display',serif;font-size:clamp(14px,3.5vw,17px);font-weight:700;color:var(--cream);margin-bottom:4px;}
+.tl-desc{font-size:12px;color:rgba(255,255,255,.4);line-height:1.6;}
+
+/* S6 RSVP */
+#s6{background:linear-gradient(180deg,var(--dark) 0%,var(--bg) 100%);}
+.s6-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:24px;max-width:480px;width:100%;}
+.rsvp-sub{font-size:14px;color:rgba(255,255,255,.5);line-height:1.7;opacity:0;transform:translateY(16px);transition:opacity .7s .1s,transform .7s .1s;}
+.rsvp-sub.show{opacity:1;transform:none;}
+.rsvp-box{width:100%;background:rgba(255,255,255,.03);border:1px solid rgba(212,160,23,.2);border-radius:20px;padding:28px;opacity:0;transform:translateY(20px);transition:opacity .8s .25s,transform .8s .25s;}
+.rsvp-box.show{opacity:1;transform:none;}
+.rsvp-field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;text-align:left;}
+.rsvp-label{font-size:10px;letter-spacing:3px;color:rgba(212,160,23,.6);text-transform:uppercase;}
+.rsvp-input{background:rgba(255,255,255,.04);border:1px solid rgba(212,160,23,.2);border-radius:10px;padding:12px 16px;font-family:'Jost',sans-serif;font-size:14px;color:var(--cream);outline:none;transition:border-color .2s,box-shadow .2s;width:100%;}
+.rsvp-input:focus{border-color:rgba(212,160,23,.5);box-shadow:0 0 0 3px rgba(212,160,23,.08);}
+.rsvp-input::placeholder{color:rgba(255,255,255,.2);}
+textarea.rsvp-input{resize:vertical;min-height:90px;}
+.rsvp-hadir{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.rsvp-opt{padding:10px;border-radius:10px;border:1px solid rgba(212,160,23,.2);font-family:'Jost',sans-serif;font-size:13px;color:rgba(255,255,255,.5);cursor:none;transition:all .2s;background:transparent;}
+.rsvp-opt.selected,.rsvp-opt:hover{border-color:var(--g1);color:var(--g2);background:rgba(212,160,23,.08);}
+.rsvp-btn{width:100%;padding:14px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--g3),var(--g1),var(--g2));color:var(--dark);font-family:'Jost',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:none;transition:opacity .2s,transform .2s;}
+.rsvp-btn:hover{opacity:.9;transform:scale(1.01);}
+.rsvp-btn:active{transform:scale(.98);}
+.ucapan-list{width:100%;display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(212,160,23,.3) transparent;opacity:0;transform:translateY(16px);transition:opacity .8s .4s,transform .8s .4s;}
+.ucapan-list.show{opacity:1;transform:none;}
+.ucapan-item{background:rgba(255,255,255,.03);border:1px solid rgba(212,160,23,.1);border-radius:12px;padding:16px;text-align:left;position:relative;animation:ucIn .4s var(--ease) both;}
+@keyframes ucIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.uc-name{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--g2);margin-bottom:4px;}
+.uc-hadir{font-size:10px;letter-spacing:2px;color:rgba(212,160,23,.5);margin-bottom:8px;}
+.uc-msg{font-size:13px;color:rgba(255,255,255,.55);line-height:1.6;}
+.uc-badge{position:absolute;top:12px;right:14px;font-size:18px;}
+
+/* ===== SECTION DANA / AMPLOP DIGITAL ===== */
+#s-dana{background:linear-gradient(180deg,var(--dark) 0%,var(--dark2) 100%);}
+.s-dana-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:24px;max-width:480px;width:100%;}
+.dana-sub{font-size:14px;color:rgba(255,255,255,.5);line-height:1.7;opacity:0;transform:translateY(16px);transition:opacity .7s .1s,transform .7s .1s;}
+.dana-sub.show{opacity:1;transform:none;}
+.dana-card{
+  width:100%;background:linear-gradient(135deg,rgba(212,160,23,.1),rgba(212,160,23,.03));
+  border:1px solid rgba(212,160,23,.3);border-radius:20px;padding:28px;
+  opacity:0;transform:translateY(20px);transition:opacity .8s .2s,transform .8s .2s;
+  position:relative;overflow:hidden;
+}
+.dana-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--g1),transparent);}
+.dana-card.show{opacity:1;transform:none;}
+.dana-logo{
+  font-family:'Playfair Display',serif;font-size:22px;font-weight:900;
+  background:linear-gradient(135deg,var(--g3),var(--g1),var(--g2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:6px;
+}
+.dana-acct{font-size:13px;color:rgba(255,255,255,.5);letter-spacing:1px;margin-bottom:20px;}
+
+/* ===== QR CODE AREA ===== */
+/* 
+  INSTRUKSI QR CODE:
+  1. Screenshot QR Dana kamu dari aplikasi Dana
+  2. Upload ke hosting (atau encode ke base64)
+  3. Ganti nilai src di bawah ini:
+     - Jika pakai URL:   src="https://link-ke-gambar-qr-kamu.jpg"
+     - Jika pakai file:  src="qr-dana.png"  (taruh di folder yang sama)
+  4. Ukuran ideal: 200x200px atau 300x300px
+*/
+.qr-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  margin:0 auto;
+}
+.qr-img{
+  width:180px;height:180px;
+  border-radius:14px;
+  border:2px solid rgba(212,160,23,.4);
+  object-fit:cover;
+  background:rgba(255,255,255,.05);
+  /* Tampil sebagai placeholder sampai src diisi */
+  display:flex;align-items:center;justify-content:center;
+}
+/* Placeholder box kalau gambar belum diisi */
+.qr-placeholder{
+  width:180px;height:180px;
+  border-radius:14px;
+  border:2px dashed rgba(212,160,23,.4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;color:rgba(212,160,23,.5);
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  background:rgba(212,160,23,.04);
+}
+.qr-placeholder-icon{font-size:32px;opacity:.5;}
+.dana-name{
+  font-family:'Playfair Display',serif;
+  font-size:16px;font-weight:700;color:var(--cream2);margin-top:4px;
+}
+.dana-note{font-size:11px;color:rgba(255,255,255,.35);line-height:1.6;margin-top:6px;}
+
+/* S7 CLOSING */
+#s7{background:radial-gradient(ellipse 100% 80% at 50% 0%,rgba(212,160,23,.08) 0%,transparent 70%),linear-gradient(180deg,var(--bg) 0%,var(--dark) 50%,var(--bg) 100%);}
+.s7-inner{text-align:center;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:20px;}
+.s7-doa{font-family:'Scheherazade New',serif;font-size:clamp(20px,5vw,32px);color:var(--g2);line-height:1.6;max-width:400px;opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s;}
+.s7-doa.show{opacity:1;transform:none;}
+.s7-translate{font-size:clamp(12px,2.5vw,14px);color:rgba(255,255,255,.45);font-style:italic;line-height:1.7;max-width:380px;opacity:0;transform:translateY(16px);transition:opacity .8s .15s,transform .8s .15s;}
+.s7-translate.show{opacity:1;transform:none;}
+.s7-ttd{margin-top:12px;opacity:0;transform:translateY(16px);transition:opacity .8s .3s,transform .8s .3s;}
+.s7-ttd.show{opacity:1;transform:none;}
+.s7-ttd-from{font-size:11px;letter-spacing:3px;color:rgba(255,255,255,.35);margin-bottom:8px;}
+.s7-ttd-name{font-family:'Playfair Display',serif;font-size:clamp(18px,4vw,26px);font-weight:700;color:var(--cream);}
+.s7-ttd-name span{color:var(--g2);}
+
+/* MUSIC BTN */
+#musicBtn{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;padding:10px 20px;border-radius:100px;background:rgba(6,16,12,.85);backdrop-filter:blur(10px);border:1px solid rgba(212,160,23,.25);color:rgba(255,255,255,.6);font-family:'Jost',sans-serif;font-size:11px;letter-spacing:2px;cursor:none;transition:border-color .3s;}
+#musicBtn:hover{border-color:rgba(212,160,23,.5);}
+#musicBtn .mb-dot{width:8px;height:8px;border-radius:50%;background:var(--g1);animation:pulse 1.5s ease infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(1.3);opacity:.7;}}
+#musicBtn.muted .mb-dot{background:rgba(255,255,255,.3);animation:none;}
+
+.petal{position:fixed;pointer-events:none;z-index:2;width:6px;height:6px;background:var(--g1);border-radius:50% 0;transform:rotate(45deg);opacity:0;animation:fall linear infinite;}
+@keyframes fall{0%{opacity:0;transform:rotate(0deg) translateX(0);}10%{opacity:.6;}90%{opacity:.3;}100%{opacity:0;transform:rotate(720deg) translateX(40px) translateY(100vh);}}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(212,160,23,.3);border-radius:2px;}
+
+@media(max-width:480px){
+  body{cursor:auto;}
+  #cursor,#cursor-ring{display:none;}
+  #nav-dots{right:10px;}
+  section{padding:60px 16px;}
+  .child-card{padding:18px 20px;}
+  .rsvp-box{padding:20px;}
+  .tl-left{width:70px;}
+  #musicBtn{bottom:16px;}
+}
+
+#loader{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .6s,visibility .6s;}
+#loader.gone{opacity:0;visibility:hidden;}
+.loader-inner{text-align:center;}
+.loader-ring{width:48px;height:48px;border-radius:50%;border:2px solid rgba(212,160,23,.15);border-top-color:var(--g1);animation:spin .8s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loader-text{font-size:11px;letter-spacing:4px;color:rgba(212,160,23,.5);text-transform:uppercase;}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Memuat...</div>
+  </div>
+</div>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV DOTS — tambah 1 dot untuk section Dana -->
+<div id="nav-dots">
+  <div class="ndot active" onclick="goSection(0)"></div>
+  <div class="ndot" onclick="goSection(1)"></div>
+  <div class="ndot" onclick="goSection(2)"></div>
+  <div class="ndot" onclick="goSection(3)"></div>
+  <div class="ndot" onclick="goSection(4)"></div>
+  <div class="ndot" onclick="goSection(5)"></div>
+  <div class="ndot" onclick="goSection(6)"></div>
+  <div class="ndot" onclick="goSection(7)"></div>
+</div>
+
+<!-- COVER -->
+<div id="cover">
+  <canvas id="coverCanvas"></canvas>
+  <div class="cover-content">
+    <div class="cover-bismillah">بِسْمِ اللّٰهِ الرَّحْمَنِ الرَّحِيْم</div>
+    <div class="cover-ornament">
+      <div class="orn-line orn-line-l"></div>
+      <div class="orn-gems"><div class="orn-gem"></div><div class="orn-gem"></div><div class="orn-gem"></div></div>
+      <div class="orn-line orn-line-r"></div>
+    </div>
+    <div class="cover-title">Walimatul Khitan</div>
+    <div class="cover-names">
+      <div class="cover-name">Dirga</div>
+      <div class="cover-amp">&amp;</div>
+      <div class="cover-name">Dayyan</div>
+    </div>
+    <!-- UPDATE: tanggal cover diupdate ke 2026 -->
+    <div class="cover-date-pill">Sabtu, 3 Mei 2026 &nbsp;·&nbsp; 08.00 WIB</div>
+    <button class="open-btn" id="openBtn"><span>✦ Buka Undangan ✦</span></button>
+  </div>
+</div>
+
+<div id="main">
+
+  <!-- S1 -->
+  <section id="s1">
+    <canvas class="sec-canvas" id="starCanvas"></canvas>
+    <div class="s1-inner">
+      <div class="big-bismillah" data-reveal>بِسْمِ اللّٰهِ الرَّحْمَنِ الرَّحِيْم</div>
+      <div class="oro" data-reveal data-delay="0.1">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="s1-label" data-reveal data-delay="0.15">Undangan Walimatul Khitan</div>
+      <div class="s1-title" data-reveal data-delay="0.25">Syukuran<br><span class="gold-text">Khitanan</span></div>
+      <div class="s1-sub" data-reveal data-delay="0.35">
+        Dengan penuh rasa syukur kepada Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir dan memberikan do'a restu.
+      </div>
+    </div>
+  </section>
+
+  <!-- S2 -->
+  <section id="s2">
+    <div class="s2-inner">
+      <div class="s2-label" data-reveal>Putera Kami</div>
+      <div class="oro" data-reveal data-delay="0.05">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="s2-announce" data-reveal data-delay="0.1">
+        Dengan izin Allah dan kebaikan-Nya,<br>kami dengan penuh kebanggaan mempersembahkan
+      </div>
+      <div class="child-cards" data-reveal data-delay="0.2">
+        <div class="child-card">
+          <div class="cc-no">Putera Pertama</div>
+          <div class="cc-name">Muhammad Dirga Febrian</div>
+          <div class="cc-putra">Putra dari Bapak &amp; Ibu</div>
+          <div class="cc-num">I</div>
+        </div>
+        <div class="child-card">
+          <div class="cc-no">Putera Kedua</div>
+          <div class="cc-name">Muhammad Dayyan Afkar Ramadhan</div>
+          <div class="cc-putra">Putra dari Bapak &amp; Ibu</div>
+          <div class="cc-num">II</div>
+        </div>
+      </div>
+      <div class="s2-parents" data-reveal data-delay="0.4">
+        <div class="s2-parents-label">Putera dari pasangan</div>
+        <!-- UPDATE: nama orang tua diganti -->
+        <div class="s2-parents-name">Bapak Dedi Wahyudi <span class="s2-parents-amp">&amp;</span> Ibu Sumiyati</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 COUNTDOWN -->
+  <section id="s3">
+    <div class="s3-inner">
+      <div class="s3-title" data-reveal>Waktu &amp; <span class="gold-text">Pelaksanaan</span></div>
+      <div class="oro" data-reveal data-delay="0.05">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="countdown-grid" data-reveal data-delay="0.2">
+        <!-- UPDATE: ID elemen countdown dirapikan -->
+        <div class="cd-box"><span class="cd-num" id="cd-hari">00</span><span class="cd-unit">Hari</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-jam">00</span><span class="cd-unit">Jam</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-menit">00</span><span class="cd-unit">Menit</span></div>
+        <div class="cd-box"><span class="cd-num" id="cd-detik">00</span><span class="cd-unit">Detik</span></div>
+      </div>
+      <div class="s3-date-box" data-reveal data-delay="0.35">
+        <div class="s3-date-day">Sabtu / Ahad</div>
+        <!-- UPDATE: tanggal diupdate ke 2026 -->
+        <div class="s3-date-main">3 Mei 2026</div>
+        <div class="s3-date-time">⏰ Pukul 08.00 WIB — Selesai</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S4 LOKASI -->
+  <section id="s4">
+    <div class="s4-inner">
+      <div class="sec-title" data-reveal>Lokasi <span class="gold-text">Acara</span></div>
+      <div class="oro" data-reveal data-delay="0.05">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <!-- 
+        UPDATE MAPS:
+        Koordinat: -6.133232, 106.104567
+        Link Google Maps embed diupdate pakai koordinat tersebut.
+        Kalau ingin lebih presisi, bisa ganti pb= parameter dengan koordinat exak.
+      -->
+      <div class="map-box" data-reveal data-delay="0.15">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966!2d106.104567!3d-6.133232!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMDcnNTkuNiJTIDEwNsKwMDYnMTYuNCJF!5e0!3m2!1sid!2sid!4v1000000000000"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+      <div class="lokasi-info" data-reveal data-delay="0.3">
+        <div class="lok-row">
+          <div class="lok-icon">📍</div>
+          <div>
+            <div class="lok-text-label">Tempat</div>
+            <!-- UPDATE: nama tuan rumah diupdate -->
+            <div class="lok-text-val">Kediaman Keluarga Dedi Wahyudi<br>Koordinat: -6.133232, 106.104567</div>
+          </div>
+        </div>
+        <div class="lok-row">
+          <div class="lok-icon">📅</div>
+          <div>
+            <div class="lok-text-label">Tanggal &amp; Waktu</div>
+            <!-- UPDATE: tanggal diupdate ke 2026 -->
+            <div class="lok-text-val">Sabtu, 3 Mei 2026<br>Pukul 08.00 WIB — Selesai</div>
+          </div>
+        </div>
+      </div>
+      <!-- UPDATE: link Google Maps pakai koordinat baru -->
+      <a href="https://www.google.com/maps/search/?api=1&query=-6.133232,106.104567" target="_blank" rel="noopener" class="gmaps-btn" data-reveal data-delay="0.5">
+        🗺 Buka di Google Maps
+      </a>
+    </div>
+  </section>
+
+  <!-- S5 AGENDA -->
+  <section id="s5">
+    <div class="s5-inner">
+      <div class="sec-title" data-reveal>Agenda <span class="gold-text">Acara</span></div>
+      <div class="oro" data-reveal data-delay="0.05">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="timeline" data-reveal data-delay="0.2">
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-time">08.00</div><div class="tl-period">WIB</div></div>
+          <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-right"><div class="tl-event">Penerimaan Tamu</div><div class="tl-desc">Registrasi & sambut tamu undangan</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-time">09.00</div><div class="tl-period">WIB</div></div>
+          <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-right"><div class="tl-event">Pembukaan &amp; Tilawah</div><div class="tl-desc">Pembukaan acara dan pembacaan ayat suci Al-Qur'an</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-time">09.30</div><div class="tl-period">WIB</div></div>
+          <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-right"><div class="tl-event">Prosesi Khitan</div><div class="tl-desc">Muhammad Dirga &amp; Muhammad Dayyan</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-time">10.30</div><div class="tl-period">WIB</div></div>
+          <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-right"><div class="tl-event">Tausiyah &amp; Do'a</div><div class="tl-desc">Nasihat agama &amp; do'a bersama</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-time">11.30</div><div class="tl-period">WIB</div></div>
+          <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-right"><div class="tl-event">Ramah Tamah &amp; Makan Siang</div><div class="tl-desc">Menikmati hidangan bersama keluarga</div></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-left"><div class="tl-time">13.00</div><div class="tl-period">WIB</div></div>
+          <div class="tl-center"><div class="tl-dot"></div><div class="tl-line"></div></div>
+          <div class="tl-right"><div class="tl-event">Penutupan</div><div class="tl-desc">Acara selesai, terima kasih atas kehadiran</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S6 RSVP & UCAPAN -->
+  <section id="s6">
+    <div class="s6-inner">
+      <div class="sec-title" data-reveal>Ucapan &amp; <span class="gold-text">RSVP</span></div>
+      <div class="oro" data-reveal data-delay="0.05">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="rsvp-sub" data-reveal data-delay="0.1">
+        Konfirmasi kehadiran dan kirimkan doa &amp; ucapan terbaik untuk Dirga &amp; Dayyan
+      </div>
+      <div class="rsvp-box" data-reveal data-delay="0.25">
+        <div class="rsvp-field">
+          <div class="rsvp-label">Nama Anda</div>
+          <input class="rsvp-input" type="text" id="rsvpName" placeholder="Masukkan nama Anda…">
+        </div>
+        <div class="rsvp-field">
+          <div class="rsvp-label">Konfirmasi Kehadiran</div>
+          <div class="rsvp-hadir">
+            <button class="rsvp-opt" id="optHadir" onclick="selectHadir('hadir')">✅ Hadir</button>
+            <button class="rsvp-opt" id="optTdk" onclick="selectHadir('tidak')">❌ Tidak Hadir</button>
+          </div>
+        </div>
+        <div class="rsvp-field">
+          <div class="rsvp-label">Ucapan &amp; Do'a</div>
+          <textarea class="rsvp-input" id="rsvpMsg" placeholder="Tuliskan ucapan dan do'a terbaik Anda…"></textarea>
+        </div>
+        <button class="rsvp-btn" onclick="submitRsvp()">Kirim Ucapan ✦</button>
+      </div>
+      <div class="ucapan-list" id="ucapanList" data-reveal data-delay="0.4"></div>
+    </div>
+  </section>
+
+  <!-- S-DANA: AMPLOP DIGITAL / QR DANA -->
+  <section id="s-dana">
+    <div class="s-dana-inner">
+      <div class="sec-title" data-reveal>Amplop <span class="gold-text">Digital</span></div>
+      <div class="oro" data-reveal data-delay="0.05">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="dana-sub" data-reveal data-delay="0.1">
+        Bagi yang ingin memberikan hadiah secara digital, kami menyediakan amplop digital via Dana
+      </div>
+      <div class="dana-card" data-reveal data-delay="0.2">
+        <div class="dana-logo">💙 Dana</div>
+        <!-- UPDATE: nama akun Dana -->
+        <div class="dana-acct">a/n Dedi Wahyudi</div>
+
+        <!-- 
+          ====================================================
+          QR CODE DANA — CARA MENGISI:
+          ====================================================
+          1. Buka aplikasi Dana di HP kamu
+          2. Tap "Terima" → pilih "QR Code Statis" 
+          3. Screenshot QR-nya, simpan sebagai file gambar
+          4. Upload file tersebut ke hosting/CDN kamu
+             (bisa pakai: imgbb.com, cloudinary, dll — gratis)
+          5. Setelah dapat URL gambar, ganti bagian ini:
+          
+          OPTION A — pakai URL online:
+          Hapus div.qr-placeholder di bawah, lalu tambahkan:
+          <img class="qr-img" src="https://URL-GAMBAR-QR-KAMU.jpg" alt="QR Dana Dedi Wahyudi">
+          
+          OPTION B — pakai file lokal (taruh 1 folder sama HTML):
+          <img class="qr-img" src="qr-dana.jpg" alt="QR Dana Dedi Wahyudi">
+          ====================================================
+        -->
+        <div class="qr-wrap">
+          <!-- GANTI div ini dengan tag <img> seperti petunjuk di atas -->
+          <div class="qr-placeholder">
+            <div class="qr-placeholder-icon">📱</div>
+            <div>QR Dana</div>
+            <div style="font-size:9px;opacity:.6;">Isi sesuai petunjuk<br>di komentar kode</div>
+          </div>
+          <!-- akhir QR placeholder -->
+
+          <div class="dana-name">Dedi Wahyudi</div>
+          <div class="dana-note">Scan QR di atas menggunakan<br>aplikasi Dana</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S7 PENUTUP -->
+  <section id="s7">
+    <div class="s7-inner">
+      <div class="oro" data-reveal>
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="s7-doa" data-reveal data-delay="0.1">بَارَكَ اللّٰهُ لَكَ وَبَارَكَ عَلَيْكَ</div>
+      <div class="s7-translate" data-reveal data-delay="0.2">
+        "Semoga Allah memberkahimu dan semoga Allah mencurahkan keberkahan atasmu"
+      </div>
+      <div class="oro" data-reveal data-delay="0.25">
+        <div class="oln oln-l"></div><div class="ogm"><span></span><span></span><span></span></div><div class="oln oln-r"></div>
+      </div>
+      <div class="s7-ttd" data-reveal data-delay="0.35">
+        <div class="s7-ttd-from">Dengan segenap cinta, keluarga</div>
+        <!-- UPDATE: nama keluarga diganti -->
+        <div class="s7-ttd-name"><span>Dedi Wahyudi</span> &amp; <span>Sumiyati</span></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<button id="musicBtn" onclick="toggleMusic()">
+  <div class="mb-dot"></div>
+  <span id="musicLabel">MUSIK ON</span>
+</button>
+
+<audio id="bgMusic" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// LOADER
+window.addEventListener('load',function(){
+  setTimeout(function(){document.getElementById('loader').classList.add('gone');},800);
+});
+
+// CURSOR
+var cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+var mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('button,a,.ndot').forEach(function(el){
+  el.addEventListener('mouseenter',function(){cur.style.width='18px';cur.style.height='18px';ring.style.width='48px';ring.style.height='48px';});
+  el.addEventListener('mouseleave',function(){cur.style.width='10px';cur.style.height='10px';ring.style.width='30px';ring.style.height='30px';});
+});
+
+// COVER CANVAS
+(function(){
+  var c=document.getElementById('coverCanvas'),ctx=c.getContext('2d');
+  var W,H,pts=[];
+  function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(var i=0;i<80;i++) pts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.5+.3,sp:Math.random()*.008+.003,ph:Math.random()*Math.PI*2,vx:(Math.random()-.5)*.0003,vy:(Math.random()-.5)*.0003});
+  var t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    var g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.6);
+    g.addColorStop(0,'rgba(212,160,23,.04)');g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    pts.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=1;if(p.x>1)p.x=0;if(p.y<0)p.y=1;if(p.y>1)p.y=0;
+      var a=.08+.5*(0.5+0.5*Math.sin(t*p.sp+p.ph));
+      ctx.beginPath();ctx.arc(p.x*W,p.y*H,p.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(212,160,23,'+a+')';ctx.fill();
+    });
+    t++;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// STAR CANVAS
+(function(){
+  var c=document.getElementById('starCanvas'),ctx=c.getContext('2d');
+  var W,H,stars=[];
+  function resize(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(var i=0;i<40;i++) stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1+.2,sp:.005+Math.random()*.008,ph:Math.random()*Math.PI*2});
+  var t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(function(s){
+      var a=.05+.25*(0.5+0.5*Math.sin(t*s.sp+s.ph));
+      ctx.beginPath();ctx.arc(s.x*W,s.y*H,s.r,0,Math.PI*2);
+      ctx.fillStyle='rgba(212,160,23,'+a+')';ctx.fill();
+    });
+    t++;requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// OPEN BUTTON
+document.getElementById('openBtn').addEventListener('click',function(){
+  document.getElementById('cover').classList.add('hidden');
+  document.getElementById('main').classList.add('visible');
+  document.getElementById('bgMusic').play().catch(function(){});
+  spawnPetals();
+  revealSection(0);
+});
+
+// NAV DOTS — update sections list, tambah s-dana
+var sections=['s1','s2','s3','s4','s5','s6','s-dana','s7'];
+function goSection(i){
+  document.getElementById(sections[i]).scrollIntoView({behavior:'smooth'});
+}
+function updateDots(){
+  var scrollY=window.scrollY+window.innerHeight/2;
+  sections.forEach(function(id,i){
+    var el=document.getElementById(id);
+    if(!el)return;
+    var top=el.offsetTop,bot=top+el.offsetHeight;
+    var dot=document.querySelectorAll('.ndot')[i];
+    if(scrollY>=top&&scrollY<bot)dot.classList.add('active');
+    else dot.classList.remove('active');
+  });
+}
+window.addEventListener('scroll',updateDots,{passive:true});
+
+// REVEAL ON SCROLL
+function revealSection(idx){
+  var sec=document.getElementById(sections[idx]);
+  if(!sec)return;
+  sec.querySelectorAll('[data-reveal]').forEach(function(el){el.classList.add('show');});
+}
+var revealedSecs={};
+function checkReveal(){
+  sections.forEach(function(id,i){
+    if(revealedSecs[i])return;
+    var el=document.getElementById(id);
+    if(!el)return;
+    var rect=el.getBoundingClientRect();
+    if(rect.top<window.innerHeight*.75){
+      revealedSecs[i]=true;
+      el.querySelectorAll('[data-reveal]').forEach(function(r){
+        var d=parseFloat(r.getAttribute('data-delay')||0);
+        setTimeout(function(){r.classList.add('show');},d*1000);
+      });
+    }
+  });
+}
+window.addEventListener('scroll',checkReveal,{passive:true});
+setTimeout(checkReveal,100);
+
+// ======= COUNTDOWN FIXED =======
+(function(){
+  // UPDATE: target diubah ke 3 Mei 2026 jam 08:00 WIB (UTC+7)
+  var target = new Date('2026-05-03T08:00:00+07:00');
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+  var prevDetik = -1;
+
+  function tick(){
+    var diff = target - new Date();
+
+    if(diff <= 0){
+      // Acara sudah tiba — tampilkan semua 00
+      ['cd-hari','cd-jam','cd-menit','cd-detik'].forEach(function(id){
+        document.getElementById(id).textContent = '00';
+      });
+      return;
+    }
+
+    var totalDetik = Math.floor(diff / 1000);
+    var hari  = Math.floor(totalDetik / 86400);
+    var jam   = Math.floor((totalDetik % 86400) / 3600);
+    var menit = Math.floor((totalDetik % 3600)  / 60);
+    var detik = totalDetik % 60;
+
+    document.getElementById('cd-hari').textContent  = pad(hari);
+    document.getElementById('cd-jam').textContent   = pad(jam);
+    document.getElementById('cd-menit').textContent = pad(menit);
+
+    var sEl = document.getElementById('cd-detik');
+    sEl.textContent = pad(detik);
+
+    // Efek flip animasi tiap detik berubah
+    if(detik !== prevDetik){
+      sEl.classList.add('flip');
+      setTimeout(function(){ sEl.classList.remove('flip'); }, 200);
+      prevDetik = detik;
+    }
+  }
+
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// MUSIC
+var musicOn=true;
+function toggleMusic(){
+  var aud=document.getElementById('bgMusic');
+  var btn=document.getElementById('musicBtn');
+  var lbl=document.getElementById('musicLabel');
+  if(musicOn){aud.pause();btn.classList.add('muted');lbl.textContent='MUSIK OFF';}
+  else{aud.play().catch(function(){});btn.classList.remove('muted');lbl.textContent='MUSIK ON';}
+  musicOn=!musicOn;
+}
+
+// RSVP
+var hadirStatus='';
+var ucapan=[
+  {name:'Keluarga Budi Santoso',hadir:true,msg:'Semoga Dirga dan Dayyan menjadi anak yang sholeh, sehat selalu dan berbakti kepada orang tua. Aamiin.'},
+  {name:'Pak Ahmad & Keluarga',hadir:true,msg:'Barakallahu fiikum. Semoga acara berjalan lancar dan penuh berkah!'},
+  {name:'Bu Siti Rahayu',hadir:false,msg:'Mohon maaf tidak bisa hadir, namun kami titipkan do\'a terbaik untuk keluarga.'},
+];
+renderUcapan();
+
+function selectHadir(v){
+  hadirStatus=v;
+  document.getElementById('optHadir').classList.toggle('selected',v==='hadir');
+  document.getElementById('optTdk').classList.toggle('selected',v==='tidak');
+}
+function submitRsvp(){
+  var nm=document.getElementById('rsvpName').value.trim();
+  var msg=document.getElementById('rsvpMsg').value.trim();
+  if(!nm){alert('Nama tidak boleh kosong.');return;}
+  if(!msg){alert('Ucapan tidak boleh kosong.');return;}
+  ucapan.unshift({name:nm,hadir:hadirStatus==='hadir',msg:msg});
+  document.getElementById('rsvpName').value='';
+  document.getElementById('rsvpMsg').value='';
+  hadirStatus='';
+  document.getElementById('optHadir').classList.remove('selected');
+  document.getElementById('optTdk').classList.remove('selected');
+  renderUcapan();
+}
+function renderUcapan(){
+  var list=document.getElementById('ucapanList');
+  if(!ucapan.length){list.innerHTML='';return;}
+  list.innerHTML=ucapan.map(function(u,i){
+    return '<div class="ucapan-item" style="animation-delay:'+(i*.05)+'s">'
+      +'<div class="uc-name">'+escHtml(u.name)+'</div>'
+      +'<div class="uc-hadir">'+(u.hadir?'✅ HADIR':'❌ Tidak Hadir')+'</div>'
+      +'<div class="uc-msg">'+escHtml(u.msg)+'</div>'
+      +'<div class="uc-badge">'+(u.hadir?'🤲':'📿')+'</div>'
+      +'</div>';
+  }).join('');
+}
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// PETALS
+function spawnPetals(){
+  for(var i=0;i<12;i++){
+    (function(idx){
+      setTimeout(function(){
+        var p=document.createElement('div');
+        p.className='petal';
+        p.style.left=(Math.random()*100)+'vw';
+        p.style.top='-10px';
+        p.style.animationDuration=(4+Math.random()*6)+'s';
+        p.style.animationDelay=(Math.random()*3)+'s';
+        p.style.opacity=Math.random()*.5+.2;
+        p.style.width=p.style.height=(3+Math.random()*5)+'px';
+        document.body.appendChild(p);
+        setTimeout(function(){p.remove();},12000);
+      },idx*200);
+    })(i);
+  }
+}
+</script>
+</body>
+</html>
