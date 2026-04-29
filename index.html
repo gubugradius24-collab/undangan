@@ -342,7 +342,7 @@ textarea.rsvp-input{resize:vertical;min-height:90px;}
       <div class="cover-name">Dayyan</div>
     </div>
     <!-- UPDATE: tanggal cover diupdate ke 2026 -->
-    <div class="cover-date-pill">Sabtu, 3 Mei 2026 &nbsp;·&nbsp; 08.00 WIB</div>
+    <div class="cover-date-pill">minggu, 3 Mei 2026 &nbsp;·&nbsp; 08.00 WIB</div>
     <button class="open-btn" id="openBtn"><span>✦ Buka Undangan ✦</span></button>
   </div>
 </div>
@@ -412,7 +412,7 @@ textarea.rsvp-input{resize:vertical;min-height:90px;}
         <div class="cd-box"><span class="cd-num" id="cd-detik">00</span><span class="cd-unit">Detik</span></div>
       </div>
       <div class="s3-date-box" data-reveal data-delay="0.35">
-        <div class="s3-date-day">Sabtu / Ahad</div>
+        <div class="s3-date-day">minggu / ahad</div>
         <!-- UPDATE: tanggal diupdate ke 2026 -->
         <div class="s3-date-main">3 Mei 2026</div>
         <div class="s3-date-time">⏰ Pukul 08.00 WIB — Selesai</div>
@@ -454,7 +454,7 @@ textarea.rsvp-input{resize:vertical;min-height:90px;}
           <div>
             <div class="lok-text-label">Tanggal &amp; Waktu</div>
             <!-- UPDATE: tanggal diupdate ke 2026 -->
-            <div class="lok-text-val">Sabtu, 3 Mei 2026<br>Pukul 08.00 WIB — Selesai</div>
+           <div class="lok-text-val">Minggu, 3 Mei 2026<br>Pukul 08.00 WIB — Selesai</div>
           </div>
         </div>
       </div>
@@ -574,9 +574,10 @@ textarea.rsvp-input{resize:vertical;min-height:90px;}
           ====================================================
         -->
         <div class="qr-wrap">
-          <!-- GANTI div ini dengan tag <img> seperti petunjuk di atas -->
-          <div class="qr-placeholder">
-            <div class="qr-placeholder-icon">📱</div>
+      
+        <img class="qr-img" src="danas.jpg" alt="">
+<div class="qr-placeholder-icon">📱</div>
+<div>QR Dana</div>
             <div>QR Dana</div>
             <div style="font-size:9px;opacity:.6;">Isi sesuai petunjuk<br>di komentar kode</div>
           </div>
@@ -738,7 +739,7 @@ setTimeout(checkReveal,100);
 // ======= COUNTDOWN FIXED =======
 (function(){
   // UPDATE: target diubah ke 3 Mei 2026 jam 08:00 WIB (UTC+7)
-  var target = new Date('2026-05-03T08:00:00+07:00');
+var target = new Date('2026-05-04T08:00:00+07:00');
 
   function pad(n){ return String(n).padStart(2,'0'); }
   var prevDetik = -1;
